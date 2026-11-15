@@ -36,6 +36,7 @@ function install_core() {
     _install_rust
     _install_media_tools "${distro}"
     _stow_core "${distro}"
+    _enable_ghostty_service
     _install_tmux_plugins
     _create_nm_dispatcher
     _configure_hardware "${hardware}" "${distro}"
@@ -244,6 +245,27 @@ function _install_ghostty_ubuntu() {
     print_info "ghostty not in apt, installing the classic snap"
     sudo snap install ghostty --classic
     print_success "ghostty installed via snap"
+}
+
+# _enable_ghostty_service
+# Starts ghostty's packaged windowless instance with the graphical session, so
+# ghostty-window (Mod+Return) opens windows over D-Bus instead of cold-starting.
+function _enable_ghostty_service() {
+    local unit="app-com.mitchellh.ghostty.service"
+
+    command -v ghostty &>/dev/null || return 0
+
+    if ! systemctl --user cat "${unit}" &>/dev/null; then
+        # the snap ships no systemd unit; ghostty-window falls back to plain ghostty
+        print_warning "No ${unit} found; new ghostty windows will cold-start"
+        return 0
+    fi
+
+    if systemctl --user enable "${unit}" 2>/dev/null; then
+        print_success "Enabled ${unit}"
+    else
+        print_warning "Enable ghostty after login: systemctl --user enable ${unit}"
+    fi
 }
 
 function _create_working_dirs() {
