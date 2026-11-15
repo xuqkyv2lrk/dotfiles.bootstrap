@@ -1,6 +1,6 @@
 packages:
   - firefox
-  - foot
+  - ghostty
   - thunderbird
   - cmake
   - dmidecode

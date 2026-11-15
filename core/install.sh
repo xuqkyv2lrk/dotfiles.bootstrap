@@ -9,7 +9,7 @@ readonly UTILITY_SCRIPTS_DIR="${HOME}/utility-scripts"
 
 # Packages skipped in minimal/server mode
 readonly CORE_SKIP_PACKAGES=(
-    "firefox" "thunderbird" "foot" "bitwarden" "1password"
+    "firefox" "thunderbird" "ghostty" "bitwarden" "1password"
     "cava" "mpc" "mpd" "mpv" "ncmpcpp" "ncspot"
     "dnsmasq" "ebtables" "libvirt" "qemu" "virt-install" "virt-manager" "virt-viewer"
     "bluetooth" "wl-clipboard"
@@ -203,9 +203,8 @@ function _install_package_core() {
     # Ubuntu special cases
     if [[ "${distro}" == "ubuntu" ]]; then
         case "${package_name}" in
-            foot)
-                _install_foot_ubuntu
-                sudo DEBIAN_FRONTEND=noninteractive apt-get install -y foot-terminfo
+            ghostty)
+                _install_ghostty_ubuntu
                 return
                 ;;
             bitwarden)
@@ -226,36 +225,25 @@ function _install_package_core() {
     install_package "${package_name}" "${distro}"
 }
 
-# _install_foot_ubuntu
-# Installs foot terminal on Ubuntu. Tries apt first, falls back to source build.
-function _install_foot_ubuntu() {
-    if command -v foot &>/dev/null; then
-        print_info "foot already installed, skipping"
+# _install_ghostty_ubuntu
+# Installs Ghostty on Ubuntu. Uses apt where the release packages it, otherwise
+# the official classic snap.
+function _install_ghostty_ubuntu() {
+    if command -v ghostty &>/dev/null; then
+        print_info "ghostty already installed, skipping"
         return
     fi
 
-    print_info "Installing foot"
+    print_info "Installing ghostty"
 
-    if sudo apt-get install -y foot 2>/dev/null; then
-        print_success "foot installed via apt"
+    if sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ghostty 2>/dev/null; then
+        print_success "ghostty installed via apt"
         return
     fi
 
-    print_info "foot not in apt, building from source"
-    sudo apt-get install -y \
-        build-essential meson ninja-build pkg-config wayland-protocols \
-        libwayland-dev libxkbcommon-dev libpixman-1-dev libfcft-dev libutf8proc-dev \
-        libfontconfig1-dev libpam0g-dev scdoc
-
-    git clone https://codeberg.org/dnkl/foot.git /tmp/foot
-    cd /tmp/foot
-    meson setup build
-    ninja -C build
-    sudo ninja -C build install
-    cd - >/dev/null
-    rm -rf /tmp/foot
-
-    print_success "foot installed from source"
+    print_info "ghostty not in apt, installing the classic snap"
+    sudo snap install ghostty --classic
+    print_success "ghostty installed via snap"
 }
 
 function _create_working_dirs() {
