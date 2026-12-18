@@ -22,6 +22,7 @@ packages:
   - imagemagick
   - jq
   - kubectl
+  - kubernetes-cli@1.35  # versioned kubectl kept beside the latest
   - meson
   - mise
   - mpc
@@ -32,6 +33,7 @@ packages:
   - pandoc
   - pinentry-mac
   - python3
+  - python@3.11
   - ripgrep
   - rsync
   - shellcheck
@@ -49,6 +51,9 @@ packages:
   - dnsmasq
   - qemu
   - macmon
+  - m1ddc        # external monitor control over DDC
+  - iproute2mac  # ip(8) wrapper for Linux muscle memory
+  - gifsicle
   - mpv          # formula, not the deprecated stolendata-mpv cask
   # dev toolchain
   - pnpm
