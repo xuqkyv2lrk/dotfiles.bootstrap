@@ -187,6 +187,12 @@ wizenv() {
     print -r -- "$item" >| "$conf"
     chmod 600 "$conf"
   fi
+  # Without the desktop app integration, signin prints a session export to eval
+  if ! op whoami &>/dev/null; then
+    local session
+    session="$(op signin)" || { print -u2 "wizenv: 1Password sign-in failed"; return 1; }
+    eval "$session"
+  fi
   id="$(op read "$item/Client ID")" || { print -u2 "wizenv: fix or delete $conf"; return 1; }
   secret="$(op read "$item/Client Secret")" || { print -u2 "wizenv: fix or delete $conf"; return 1; }
   export WIZ_CLIENT_ID="$id" WIZ_CLIENT_SECRET="$secret"
