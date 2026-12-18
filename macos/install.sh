@@ -25,6 +25,7 @@ function install_macos() {
 
     _install_homebrew
     _setup_shell_env_macos
+    _setup_work_shell_macos
     _setup_taps
     _install_bootstrap_prereqs
     _install_gnu_tools
@@ -143,6 +144,63 @@ EOF
     export HOMEBREW_NO_ENV_HINTS=1
 
     print_success "Shell environment configured"
+}
+
+# _setup_work_shell_macos
+# Writes work-only shell helpers to ~/.zshrc.local, which dotfiles.core's
+# ~/.zshrc sources when present. The Macs are the work machines, so these stay
+# out of the shared dotfiles.core zsh config used on the Linux boxes.
+function _setup_work_shell_macos() {
+    print_step "Configuring work shell helpers (~/.zshrc.local)"
+
+    local zshrc_local="${HOME}/.zshrc.local"
+    local begin="# >>> dotfiles.bootstrap (macOS work) >>>"
+    local end="# <<< dotfiles.bootstrap (macOS work) <<<"
+
+    if [[ -f "${zshrc_local}" ]] && grep -qF "${begin}" "${zshrc_local}"; then
+        local tmp
+        tmp="$(mktemp)"
+        sed "\|^${begin}\$|,\|^${end}\$|d" "${zshrc_local}" > "${tmp}"
+        mv "${tmp}" "${zshrc_local}"
+    fi
+
+    {
+        printf '%s\n' "${begin}"
+        cat <<'EOF'
+# Exports a Wiz service account's credentials from 1Password for this shell
+# only. The op:// item is asked for on first use and saved to
+# ~/.config/wizenv/op-item; that file holds a reference, never the secret.
+wizenv() {
+  local conf="${XDG_CONFIG_HOME:-$HOME/.config}/wizenv/op-item"
+  local item id secret
+  if [[ -s "$conf" ]]; then
+    item="$(<"$conf")"
+  else
+    print "wizenv: no 1Password item configured yet ($conf)."
+    print "The item needs 'Client ID' and 'Client Secret' fields."
+    read -r "item?op:// reference (op://<vault>/<item>): "
+    if [[ "$item" != op://* ]]; then
+      print -u2 "wizenv: expected an op:// reference"
+      return 1
+    fi
+    mkdir -p "${conf:h}"
+    print -r -- "$item" >| "$conf"
+    chmod 600 "$conf"
+  fi
+  id="$(op read "$item/Client ID")" || { print -u2 "wizenv: fix or delete $conf"; return 1; }
+  secret="$(op read "$item/Client Secret")" || { print -u2 "wizenv: fix or delete $conf"; return 1; }
+  export WIZ_CLIENT_ID="$id" WIZ_CLIENT_SECRET="$secret"
+  export TF_VAR_wiz_client_id="$id" TF_VAR_wiz_client_secret="$secret"
+  print "Wiz credentials exported for this shell."
+}
+wizenv-clear() {
+  unset WIZ_CLIENT_ID WIZ_CLIENT_SECRET TF_VAR_wiz_client_id TF_VAR_wiz_client_secret
+}
+EOF
+        printf '%s\n' "${end}"
+    } >> "${zshrc_local}"
+
+    print_success "Work shell helpers configured"
 }
 
 # _setup_taps
