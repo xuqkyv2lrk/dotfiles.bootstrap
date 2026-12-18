@@ -104,21 +104,22 @@ function _setup_repos() {
             ;;
 
         ubuntu)
-            if [[ "${MINIMAL_MODE}" != "true" ]]; then
-                print_info "Adding 1Password repository"
-                curl -sS https://downloads.1password.com/linux/keys/1password.asc \
-                    | sudo gpg --dearmor --yes \
-                        --output /usr/share/keyrings/1password-archive-keyring.gpg
-                printf 'deb [arch=amd64 signed-by=/usr/share/keyrings/1password-archive-keyring.gpg] https://downloads.1password.com/linux/debian/amd64 stable main\n' \
-                    | sudo tee /etc/apt/sources.list.d/1password.list >/dev/null
-                sudo mkdir -p /etc/debsig/policies/AC2D62742012EA22
-                curl -sS https://downloads.1password.com/linux/debian/debsig/1password.pol \
-                    | sudo tee /etc/debsig/policies/AC2D62742012EA22/1password.pol >/dev/null
-                sudo mkdir -p /usr/share/debsig/keyrings/AC2D62742012EA22
-                curl -sS https://downloads.1password.com/linux/keys/1password.asc \
-                    | sudo gpg --dearmor --yes \
-                        --output /usr/share/debsig/keyrings/AC2D62742012EA22/debsig.gpg
+            # Outside the minimal gate: 1password-cli is wanted on servers too
+            print_info "Adding 1Password repository"
+            curl -sS https://downloads.1password.com/linux/keys/1password.asc \
+                | sudo gpg --dearmor --yes \
+                    --output /usr/share/keyrings/1password-archive-keyring.gpg
+            printf 'deb [arch=amd64 signed-by=/usr/share/keyrings/1password-archive-keyring.gpg] https://downloads.1password.com/linux/debian/amd64 stable main\n' \
+                | sudo tee /etc/apt/sources.list.d/1password.list >/dev/null
+            sudo mkdir -p /etc/debsig/policies/AC2D62742012EA22
+            curl -sS https://downloads.1password.com/linux/debian/debsig/1password.pol \
+                | sudo tee /etc/debsig/policies/AC2D62742012EA22/1password.pol >/dev/null
+            sudo mkdir -p /usr/share/debsig/keyrings/AC2D62742012EA22
+            curl -sS https://downloads.1password.com/linux/keys/1password.asc \
+                | sudo gpg --dearmor --yes \
+                    --output /usr/share/debsig/keyrings/AC2D62742012EA22/debsig.gpg
 
+            if [[ "${MINIMAL_MODE}" != "true" ]]; then
                 # Mozilla APT repo — native .deb Firefox and Thunderbird (no snap).
                 # No pin override: default priority 500 prevents apt from force-downgrading
                 # a snap-installed firefox that reports a higher epoch version.
@@ -200,6 +201,19 @@ function _install_package_core() {
     package_name="$(get_package_name "${package}" "${distro}" "${CORE_PACKAGES_YAML}")"
 
     [[ "${package_name}" == "skip" ]] && return
+
+    # 1Password ships to Arch only through the AUR, which pacman can't reach
+    if [[ "${distro}" == "arch" ]]; then
+        case "${package_name}" in
+            1password|1password-cli)
+                if ! yay -Qi "${package_name}" &>/dev/null; then
+                    print_info "Installing ${package_name} (AUR)"
+                    yay -S --needed --noconfirm "${package_name}"
+                fi
+                return
+                ;;
+        esac
+    fi
 
     # Ubuntu special cases
     if [[ "${distro}" == "ubuntu" ]]; then

@@ -32,6 +32,7 @@ packages:
   - imagemagick
   - yt-dlp
   - 1password
+  - 1password-cli
   - bitwarden
   - bat
   - direnv
