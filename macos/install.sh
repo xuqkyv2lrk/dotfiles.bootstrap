@@ -10,7 +10,7 @@ readonly UTILITY_SCRIPTS_DIR="${HOME}/utility-scripts"
 
 readonly MACOS_SKIP_PACKAGES=(
     "firefox" "thunderbird" "bitwarden" "1password"
-    "cava" "mpc" "mpd" "mpv" "ncmpcpp" "ncspot"
+    "cava" "mpc" "mpd" "mpv" "ncmpcpp"
     "dnsmasq" "qemu"
 )
 
@@ -312,7 +312,7 @@ function _common_cask_app() {
         google-chrome)   printf 'Google Chrome.app' ;;
         slack)           printf 'Slack.app' ;;
         zoom)            printf 'zoom.us.app' ;;
-        docker)          printf 'Docker.app' ;;
+        docker-desktop)  printf 'Docker.app' ;;
         microsoft-teams) printf 'Microsoft Teams.app' ;;
         *)               printf '' ;;
     esac
@@ -420,6 +420,13 @@ function _install_binaries_macos() {
     # though fluxcd/tap is tapped in _setup_taps.
     install_package "fluxcd/tap/flux" "macos"
     install_package "talosctl"    "macos"
+
+    # claude-code — native installer self-updates into ~/.local, unlike the cask
+    if ! command -v claude &>/dev/null; then
+        print_info "Installing claude-code"
+        curl -fsSL https://claude.ai/install.sh | bash \
+            || print_warning "claude-code install failed — re-run bootstrap"
+    fi
 
     # doom emacs — guard on the actual binary, not $PATH, and clear a partial
     # checkout so a re-run after an interrupted clone doesn't hit "destination

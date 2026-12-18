@@ -27,7 +27,6 @@ packages:
   - mpc
   - mpd
   - ncmpcpp
-  - ncspot
   - node
   - openssl@3
   - pandoc
@@ -61,16 +60,27 @@ packages:
   - osmium-tool
   - pmtiles
   - okta-aws-cli
+  - gh
+  - crane
+  - docker-compose
+  - prek
+  - hashicorp/tap/terraform-ls  # not in homebrew-core
+  # container scanning
+  - grype
+  - trivy
 
 casks:
   - 1password
+  - 1password-cli
   - aerospace
   - bitwarden
-  - docker
+  - docker-desktop
   - firefox
   - ghostty
   - karabiner-elements
   - notificationnanny  # chessper53/notificationnanny tap, see _setup_taps
   - pgadmin4
+  - session-manager-plugin  # aws ssm start-session
   - raycast        # app launcher, bound to aerospace's alt-d
   - thunderbird
+  - wizcli
