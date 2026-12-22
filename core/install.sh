@@ -10,7 +10,7 @@ readonly UTILITY_SCRIPTS_DIR="${HOME}/utility-scripts"
 # Packages skipped in minimal/server mode
 readonly CORE_SKIP_PACKAGES=(
     "firefox" "thunderbird" "ghostty" "bitwarden" "1password"
-    "cava" "mpc" "mpd" "mpv" "ncmpcpp" "ncspot"
+    "cava" "mpc" "mpd" "mpv" "jellyfin-mpv-shim" "ncmpcpp" "ncspot"
     "dnsmasq" "ebtables" "libvirt" "qemu" "virt-install" "virt-manager" "virt-viewer"
     "bluetooth" "wl-clipboard"
 )
