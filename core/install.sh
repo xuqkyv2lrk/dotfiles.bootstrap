@@ -339,6 +339,15 @@ function _install_binaries() {
         curl -fsSL https://claude.ai/install.sh | bash
     fi
 
+    # antigravity-cli (agy) — native installer so `agy update` works; sed adds
+    # --skip-path so it never appends to the stowed .zshrc
+    if ! command -v agy &>/dev/null; then
+        print_info "Installing antigravity-cli"
+        curl -fsSL https://antigravity.google/cli/install.sh \
+            | sed 's/"$BINARY_PATH" install/"$BINARY_PATH" install --skip-path --skip-aliases/' \
+            | bash
+    fi
+
     # dyff
     if ! command -v dyff &>/dev/null; then
         print_info "Installing dyff"

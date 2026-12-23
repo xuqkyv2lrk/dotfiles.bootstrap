@@ -492,6 +492,16 @@ function _install_binaries_macos() {
             || print_warning "claude-code install failed — re-run bootstrap"
     fi
 
+    # antigravity-cli (agy) — native installer so `agy update` works; sed adds
+    # --skip-path so it never appends to the stowed .zshrc
+    if ! command -v agy &>/dev/null; then
+        print_info "Installing antigravity-cli"
+        curl -fsSL https://antigravity.google/cli/install.sh \
+            | sed 's/"$BINARY_PATH" install/"$BINARY_PATH" install --skip-path --skip-aliases/' \
+            | bash \
+            || print_warning "antigravity-cli install failed — re-run bootstrap"
+    fi
+
     # doom emacs — guard on the actual binary, not $PATH, and clear a partial
     # checkout so a re-run after an interrupted clone doesn't hit "destination
     # path already exists".
