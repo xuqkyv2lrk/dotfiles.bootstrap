@@ -648,18 +648,47 @@ function _configure_hardware() {
 
 # _configure_laptop_power
 # On machines with a battery, enables power-profiles-daemon and switches the
-# profile on AC changes: performance on AC, power-saver on battery. Matches any
-# mains supply since the AC node name differs per vendor.
+# profile from the supply state: performance on AC, balanced on battery,
+# power-saver at 20% or below. Plug events trigger it through udev (matching
+# any mains supply, since the AC node name differs per vendor); a one-minute
+# timer catches the battery crossing 20%, which sends no reliable uevent.
 function _configure_laptop_power() {
     [[ -n "$(compgen -G "/sys/class/power_supply/BAT*")" ]] || return
 
     print_step "Configuring laptop power profiles"
     sudo systemctl enable --now power-profiles-daemon
 
-    sudo tee /etc/udev/rules.d/90-power-profile.rules >/dev/null <<'EOF'
-SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="1", RUN+="/usr/bin/powerprofilesctl set performance"
-SUBSYSTEM=="power_supply", ATTR{type}=="Mains", ATTR{online}=="0", RUN+="/usr/bin/powerprofilesctl set power-saver"
+    sudo install -Dm755 "${SCRIPT_DIR}/core/system_components/power_profile/power_profile_auto.sh" \
+        /usr/local/bin/power-profile-auto
+
+    sudo tee /etc/systemd/system/power-profile-auto.service >/dev/null <<'EOF'
+[Unit]
+Description=Pick the power profile from AC and battery state
+After=power-profiles-daemon.service
+Wants=power-profiles-daemon.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/power-profile-auto
 EOF
+
+    sudo tee /etc/systemd/system/power-profile-auto.timer >/dev/null <<'EOF'
+[Unit]
+Description=Re-check the power profile every minute
+
+[Timer]
+OnBootSec=20s
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target
+EOF
+
+    sudo tee /etc/udev/rules.d/90-power-profile.rules >/dev/null <<'EOF'
+SUBSYSTEM=="power_supply", ATTR{type}=="Mains", RUN+="/usr/bin/systemctl start --no-block power-profile-auto.service"
+EOF
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now power-profile-auto.timer
     sudo udevadm control --reload
 }
 
