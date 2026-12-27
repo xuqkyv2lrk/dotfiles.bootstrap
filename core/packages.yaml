@@ -24,6 +24,7 @@ packages:
   - mpc
   - mpd
   - mpv
+  - mpv-mpris
   - jellyfin-mpv-shim
   - ncmpcpp
   - ncspot
