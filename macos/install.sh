@@ -229,7 +229,8 @@ function _setup_taps() {
         siderolabs/tap \
         hashicorp/tap \
         jandedobbeleer/oh-my-posh \
-        nikitabobko/tap; do
+        nikitabobko/tap \
+        felixkratz/formulae; do
         brew tap "${tap}"
         if [[ "${trust_supported}" == "true" ]]; then
             brew trust "${tap}" || print_warning "Failed to trust ${tap}"
@@ -611,7 +612,7 @@ function _stow_core() {
 }
 
 # _stow_di_macos
-# Wires macOS-specific configs from dotfiles.di (aerospace). The packages
+# Wires macOS-specific configs from dotfiles.di (aerospace, borders). The packages
 # live under dotfiles.di/macos/, so stow must be told the target is $HOME
 # explicitly — its default (the parent of the stow dir) would be
 # ~/.dotfiles.di, not ~.
@@ -629,7 +630,7 @@ function _stow_di_macos() {
     stow --adopt -v -t "${HOME}" */
     git restore */
     cd - >/dev/null
-    print_success "dotfiles.di/macos wired (aerospace)"
+    print_success "dotfiles.di/macos wired (aerospace, borders)"
 
     # First launch of AeroSpace. macOS will prompt for Accessibility; it also
     # needs Input Monitoring for the alt- hotkeys (System Settings › Privacy &
