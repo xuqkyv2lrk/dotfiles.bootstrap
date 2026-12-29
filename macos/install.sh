@@ -612,10 +612,10 @@ function _stow_core() {
 }
 
 # _stow_di_macos
-# Wires macOS-specific configs from dotfiles.di (aerospace, borders). The packages
-# live under dotfiles.di/macos/, so stow must be told the target is $HOME
-# explicitly — its default (the parent of the stow dir) would be
-# ~/.dotfiles.di, not ~.
+# Wires macOS-specific configs from dotfiles.di (aerospace, borders,
+# sketchybar). The packages live under dotfiles.di/macos/, so stow must be
+# told the target is $HOME explicitly — its default (the parent of the stow
+# dir) would be ~/.dotfiles.di, not ~.
 function _stow_di_macos() {
     if [[ ! -d "${DI_DIR}/macos" ]]; then
         print_warning "dotfiles.di/macos not found, skipping di stow"
@@ -630,7 +630,8 @@ function _stow_di_macos() {
     stow --adopt -v -t "${HOME}" */
     git restore */
     cd - >/dev/null
-    print_success "dotfiles.di/macos wired (aerospace, borders)"
+    print_success "dotfiles.di/macos wired (aerospace, borders, sketchybar)"
+    print_info "Set the menu bar to hide automatically in System Settings, or it covers SketchyBar"
 
     # First launch of AeroSpace. macOS will prompt for Accessibility; it also
     # needs Input Monitoring for the alt- hotkeys (System Settings › Privacy &

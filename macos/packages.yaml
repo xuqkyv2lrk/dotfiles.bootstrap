@@ -53,6 +53,7 @@ packages:
   - macmon
   - m1ddc        # external monitor control over DDC
   - felixkratz/formulae/borders  # JankyBorders, started by aerospace.toml
+  - felixkratz/formulae/sketchybar  # started by aerospace.toml
   - iproute2mac  # ip(8) wrapper for Linux muscle memory
   - gifsicle
   - mpv          # formula, not the deprecated stolendata-mpv cask
